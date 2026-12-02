@@ -22,6 +22,7 @@ export type Database = {
           poll_id: string
           voter_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
