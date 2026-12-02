@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { POLLS, castVote, votedKey } from "@/lib/poll";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +19,13 @@ export const Route = createFileRoute("/vote")({
   component: VotePage,
 });
 
-function VotePage() {
+export function VotePage() {
   // Index of the first question this phone hasn't answered yet; null until read from the device.
   const [step, setStep] = useState<number | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const submitting = useRef(false);
 
   useEffect(() => {
     const next = POLLS.findIndex((p) => !window.localStorage.getItem(votedKey(p.id)));
@@ -32,20 +34,21 @@ function VotePage() {
 
   const poll = step !== null ? POLLS[step] : undefined;
   const done = step !== null && step >= POLLS.length;
-  const last = step === POLLS.length - 1;
-
-  const submit = async () => {
-    if (!poll || !choice || step === null) return;
+  const submit = async (option: string) => {
+    if (!poll || step === null || submitting.current) return;
+    submitting.current = true;
+    setChoice(option);
     setSending(true);
     setError("");
     try {
-      await castVote(poll, choice);
+      await castVote(poll, option);
       setChoice(null);
       setStep(step + 1);
       window.scrollTo({ top: 0 });
     } catch {
       setError("Չհաջողվեց ուղարկել։ Ստուգեք ինտերնետը և փորձեք կրկին։");
     } finally {
+      submitting.current = false;
       setSending(false);
     }
   };
@@ -84,18 +87,20 @@ function VotePage() {
               </div>
               <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{poll.question}</h1>
               <p className="mt-3 text-mist">Ընտրեք մեկ տարբերակ, որի հետ համաձայն եք։</p>
-              <div className="mt-6 space-y-3" role="radiogroup" aria-label={poll.question}>
+              <div className="mt-6 space-y-3" role="radiogroup" aria-label={poll.question} aria-busy={sending}>
                 {poll.options.map((o) => {
                   const on = choice === o.key;
                   return (
-                    <button
+                    <Button
+                      variant="ghost"
                       key={o.key}
                       type="button"
                       role="radio"
                       aria-checked={on}
-                      onClick={() => setChoice(o.key)}
+                      disabled={sending}
+                      onClick={() => void submit(o.key)}
                       className={cn(
-                        "flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors",
+                        "flex h-auto min-h-20 w-full items-center gap-4 whitespace-normal rounded-2xl border p-4 text-left text-base transition-colors",
                         on ? "border-apricot bg-apricot/15" : "border-paper/15 bg-paper/5 hover:bg-paper/10",
                       )}
                     >
@@ -103,22 +108,12 @@ function VotePage() {
                         <o.icon size={22} />
                       </span>
                       <span className="flex-1 font-medium">{o.label}</span>
-                      <span className={cn("h-5 w-5 shrink-0 rounded-full border-2", on ? "border-apricot bg-apricot" : "border-paper/40")} />
-                    </button>
+                      {on && sending ? <Loader2 className="animate-spin text-apricot" size={20} /> : <span className={cn("h-5 w-5 shrink-0 rounded-full border-2", on ? "border-apricot bg-apricot" : "border-paper/40")} />}
+                    </Button>
                   );
                 })}
               </div>
-              {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
-              <button
-                type="button"
-                onClick={submit}
-                disabled={!choice || sending}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-apricot py-4 text-lg font-semibold text-ink-deep transition-opacity disabled:opacity-40"
-              >
-                {sending && <Loader2 className="animate-spin" size={20} />}
-                {last ? "Ավարտել" : "Հաջորդ հարցը"}
-                {!last && !sending && <ArrowRight size={20} />}
-              </button>
+              {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
             </>
           )
         )}

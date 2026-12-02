@@ -6,6 +6,7 @@ import { Ambient, Kicker, d } from "@/components/slides/primitives";
 import { useSlideMode } from "@/components/slides/slide-context";
 import { POLLS, computePercentages, emptyCounts, fetchPollCounts, totalVotes, VOTE_URL, type PollCounts } from "@/lib/poll";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import voteBg from "@/assets/slide-vote.jpg";
 
 /* Live audience vote: QR opens /vote on phones, button reveals the results in percent. */
@@ -13,12 +14,13 @@ export function VoteSlide() {
   const mode = useSlideMode();
   const live = mode === "live";
   const [q, setQ] = useState(0);
-  const poll = POLLS[q]!;
+  const poll = POLLS[q] ?? POLLS[0];
   const [shown, setShown] = useState(false);
-  const [counts, setCounts] = useState<PollCounts>(() => emptyCounts(POLLS[0]!));
+  const [counts, setCounts] = useState<PollCounts>({});
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (!poll) return;
     setCounts(emptyCounts(poll));
     if (!live || !shown) return;
     let active = true;
@@ -34,16 +36,18 @@ export function VoteSlide() {
     };
   }, [live, shown, poll]);
 
+  if (!poll) return null;
+
   const pct = computePercentages(poll, counts);
   const total = totalVotes(poll, counts);
   const top = Math.max(...poll.options.map((o) => pct[o.key] ?? 0));
   const pill = (i: number) =>
     cn(
-      "slide-body-sm inline-flex h-16 w-16 items-center justify-center rounded-full font-display font-bold transition-all",
+      "slide-body-sm inline-flex h-16 w-16 p-0 items-center justify-center rounded-full font-display font-bold transition-all",
       i === q ? "bg-apricot text-ink-deep elev-glow" : "border border-paper/20 bg-paper/10 text-paper hover:bg-paper/20",
     );
   const toggleClass = cn(
-    "slide-body-sm inline-flex shrink-0 items-center gap-3 rounded-full px-8 py-4 font-semibold transition-transform hover:scale-105",
+    "slide-body-sm inline-flex h-auto shrink-0 items-center gap-3 rounded-full px-8 py-4 font-semibold transition-transform hover:scale-105 [&_svg]:size-7",
     shown ? "border border-paper/20 bg-paper/10 text-paper" : "bg-apricot text-ink-deep elev-glow",
   );
   const toggleContent = (
@@ -61,25 +65,29 @@ export function VoteSlide() {
       <div className="absolute inset-0 bg-gradient-stats" />
       <Ambient grid={false} />
 
-      <div className="relative z-10 px-[120px] pt-[84px]">
+      <div className="absolute inset-x-[120px] top-[84px] bottom-[108px] z-10 flex flex-col">
         <div className="flex items-center justify-between gap-8">
           <Kicker tone="dark">{`Ինտերակտիվ քվեարկություն · Հարց ${q + 1} / ${POLLS.length}`}</Kicker>
           <div className="anim-rise flex items-center gap-3" style={d(200)}>
             {POLLS.map((p, i) =>
               live ? (
-                <button
+                <Button
+                  variant="ghost"
                   key={p.id}
                   type="button"
                   aria-label={`Հարց ${i + 1}`}
                   aria-pressed={i === q}
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (i === q) return;
                     setQ(i);
+                    setCounts(emptyCounts(p));
+                    setFailed(false);
                   }}
                   className={pill(i)}
                 >
                   {i + 1}
-                </button>
+                </Button>
               ) : (
                 <div key={p.id} className={pill(i)}>
                   {i + 1}
@@ -88,11 +96,11 @@ export function VoteSlide() {
             )}
           </div>
         </div>
-        <h2 key={poll.id} className="anim-flip slide-title mt-4 whitespace-nowrap font-display font-bold text-paper" style={d(150)}>
+        <h2 key={poll.id} className="anim-flip slide-title mt-4 min-h-[154px] shrink-0 font-display font-bold text-paper" style={d(150)}>
           {poll.question}
         </h2>
 
-        <div className={cn("mt-10 grid gap-14", shown ? "grid-cols-1" : "grid-cols-[480px_1fr]")}>
+        <div className={cn("mt-6 grid min-h-0 flex-1 gap-14", shown ? "grid-cols-1" : "grid-cols-[480px_1fr]")}>
           {!shown && (
             <div className="persp">
               <div className="anim-zoom3d p3d" style={d(400)}>
@@ -112,7 +120,7 @@ export function VoteSlide() {
             </div>
           )}
 
-          <div className={cn("glass flex flex-col rounded-[32px]", shown ? "anim-zoom3d h-[690px] px-14 py-10" : "anim-swing p-10")} style={d(shown ? 0 : 600)}>
+          <div className={cn("flex min-h-0 flex-col", shown ? "anim-zoom3d" : "glass anim-swing rounded-[32px] p-10")} style={d(shown ? 0 : 600)}>
             <div className="flex items-center justify-between gap-6">
               <div className="flex items-center gap-6">
                 {shown && (
@@ -128,7 +136,8 @@ export function VoteSlide() {
                 </div>
               </div>
               {live ? (
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -137,18 +146,18 @@ export function VoteSlide() {
                   className={toggleClass}
                 >
                   {toggleContent}
-                </button>
+                </Button>
               ) : (
                 <div className={toggleClass}>{toggleContent}</div>
               )}
             </div>
 
-            <div className={cn("flex flex-1 flex-col justify-between", shown ? "mt-8 gap-4" : "mt-8 gap-4")}>
+            <div className="mt-8 grid min-h-0 flex-1 grid-rows-4 gap-4">
               {poll.options.map((o, i) => {
                 const value = pct[o.key] ?? 0;
                 const lead = shown && total > 0 && value === top;
                 return (
-                  <div key={`${poll.id}-${o.key}`} className="anim-rise flex items-center gap-6" style={d((shown ? 150 : 800) + i * 120)}>
+                  <div key={`${poll.id}-${o.key}`} className="anim-rise flex min-h-0 items-center gap-6" style={d((shown ? 150 : 800) + i * 120)}>
                     <span
                       className={cn(
                         "inline-flex shrink-0 items-center justify-center rounded-2xl",

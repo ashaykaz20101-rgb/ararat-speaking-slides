@@ -20,3 +20,5 @@
 - [x] Vote page: voters see only a thank-you, no percentages (results only on the presenter slide)
 - [x] Vote slide: results fill the slide when "Ցույց տալ արդյունքները" is pressed
 - [x] Voting has 5 questions (4 answers each); phone answers them one by one, slide has 1–5 question buttons
+- [x] Selecting a phone answer saves it and automatically advances, with retry on failure and no voter results
+- [x] All five presenter questions show full-slide percentages without clipping
