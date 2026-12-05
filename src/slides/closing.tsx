@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { SlideLayout } from "@/components/slides/SlideLayout";
+import { ScratchCard } from "@/components/slides/ScratchCard";
 import { Ambient, IconBadge, ImageFrame, Kicker, d } from "@/components/slides/primitives";
 import { useCountUp } from "@/components/slides/slide-context";
 import { quarterly2025, statsSource, unemploymentRates } from "./stats-data";
@@ -345,11 +346,10 @@ export function TeamSlide() {
           {PARTICIPANTS.map((name, i) => {
             const initials = name.split(" ").map((p) => p[0]).join("");
             return (
+              <div key={name} className={`${i % 3 === 0 ? "anim-swing-left" : i % 3 === 2 ? "anim-swing" : "anim-zoom3d"}`} style={d(650 + i * 140)}>
+              <ScratchCard>
               <div
-                key={name}
-                className={`${i % 3 === 0 ? "anim-swing-left" : i % 3 === 2 ? "anim-swing" : "anim-zoom3d"} glass flex items-center gap-6 rounded-3xl px-8 py-7`}
-                style={d(650 + i * 140)}
-              >
+                className="glass flex h-full items-center gap-6 rounded-3xl px-8 py-7">
                 <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full bg-apricot font-display text-[32px] font-bold text-ink shadow-lg">
                   {initials}
                 </div>
@@ -357,6 +357,8 @@ export function TeamSlide() {
                   <div className="slide-body font-display font-bold text-paper">{name}</div>
                   <div className="slide-chrome mt-1 text-mist">Մասնակից · {String(i + 1).padStart(2, "0")}</div>
                 </div>
+              </div>
+              </ScratchCard>
               </div>
             );
           })}
