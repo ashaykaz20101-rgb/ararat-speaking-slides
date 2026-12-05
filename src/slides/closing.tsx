@@ -317,3 +317,51 @@ export function ThanksSlide() {
     </SlideLayout>
   );
 }
+
+/* Team — participants */
+export const PARTICIPANTS = [
+  "Աննա Հովակիմյան",
+  "Դավիթ Վերմիշյան",
+  "Արթուր Բալայան",
+  "Էմիլ Միքայելյան",
+  "Գնել Սարգսյան",
+  "Հայկ Գալստյան",
+  "Մարտին Հարությունյան",
+  "Սարգիս Արմենակյան",
+  "Ռաֆաել Հակոբյան",
+];
+
+export function TeamSlide() {
+  return (
+    <SlideLayout tone="dark">
+      <Ambient />
+      <div className="relative z-10 px-[120px] pt-[84px]">
+        <Kicker tone="dark">Մեր թիմը</Kicker>
+        <h2 className="anim-flip slide-title mt-6 font-display font-bold text-paper" style={d(150)}>
+          Ներկայացման <span className="text-shimmer">մասնակիցները</span>
+        </h2>
+        <div aria-hidden className="accent-line mt-8" style={d(500)} />
+        <div className="mt-14 grid grid-cols-3 gap-8">
+          {PARTICIPANTS.map((name, i) => {
+            const initials = name.split(" ").map((p) => p[0]).join("");
+            return (
+              <div
+                key={name}
+                className={`${i % 3 === 0 ? "anim-swing-left" : i % 3 === 2 ? "anim-swing" : "anim-zoom3d"} glass flex items-center gap-6 rounded-3xl px-8 py-7`}
+                style={d(650 + i * 140)}
+              >
+                <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full bg-apricot font-display text-[32px] font-bold text-ink shadow-lg">
+                  {initials}
+                </div>
+                <div className="min-w-0">
+                  <div className="slide-body font-display font-bold text-paper">{name}</div>
+                  <div className="slide-chrome mt-1 text-mist">Մասնակից · {String(i + 1).padStart(2, "0")}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </SlideLayout>
+  );
+}

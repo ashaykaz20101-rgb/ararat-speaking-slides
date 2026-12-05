@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { BudgetSlide, CausesSlide, ChainSlide, DefinitionSlide, ImpactSlide, IntroSlide, TitleSlide } from "./opening";
 import { VoteSlide } from "./vote";
-import { ArmeniaSlide, ConclusionSlide, ResearchSlide, SolutionsSlide, StatsSlide, ThanksSlide } from "./closing";
+import { ArmeniaSlide, ConclusionSlide, ResearchSlide, SolutionsSlide, StatsSlide, TeamSlide, ThanksSlide } from "./closing";
 
 export type SlideDef = { id: string; title: string; Component: ComponentType };
 
@@ -19,5 +19,6 @@ export const slides: SlideDef[] = [
   { id: "research", title: "Հետազոտական մաս", Component: ResearchSlide },
   { id: "conclusion", title: "Եզրակացություն", Component: ConclusionSlide },
   { id: "vote", title: "Քվեարկություն", Component: VoteSlide },
+  { id: "team", title: "Մասնակիցներ", Component: TeamSlide },
   { id: "thanks", title: "Շնորհակալություն", Component: ThanksSlide },
 ];
