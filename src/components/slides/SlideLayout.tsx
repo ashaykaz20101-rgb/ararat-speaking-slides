@@ -60,6 +60,14 @@ export function SlideLayout({ children, tone = "light", className }: { children:
           <span className="h-3 w-3 rotate-45 bg-apricot" />
           <span className="tracking-[0.04em]">Հետազոտական նախագիծ · Գործազրկություն և տնտեսություն</span>
         </div>
+        <span
+          className={cn(
+            "slide-chrome shrink-0 tracking-[0.12em] font-semibold",
+            dark ? "text-mist/75" : "text-ink/55",
+          )}
+        >
+          CreateAllYourMindAi
+        </span>
         <div className="flex items-center gap-6">
           <span className={cn("slide-page rounded-full px-5 py-2 font-semibold", dark ? "bg-paper/10 text-paper" : "bg-ink text-paper")}>
             {pad(number)} / {pad(total)}

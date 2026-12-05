@@ -11,6 +11,11 @@ describe("presentation deck", () => {
     expect(container.textContent).not.toContain("Haykaz Asatryan");
   });
 
+  it.each(slides.map((s, i) => [s.id, i] as const))("slide %s shows the CreateAllYourMindAi credit", (_id, i) => {
+    const { container } = render(<RenderSlide index={i} mode="static" />);
+    expect(container.textContent).toContain("CreateAllYourMindAi");
+  });
+
   it.each(slides.map((s, i) => [s.id, i] as const))("slide %s has an image", (_id, i) => {
     const { container } = render(<RenderSlide index={i} mode="static" />);
     expect(container.querySelectorAll("img").length).toBeGreaterThan(0);
