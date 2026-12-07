@@ -22,3 +22,5 @@
 - [x] Voting has 5 questions (4 answers each); phone answers them one by one, slide has 1–5 question buttons
 - [x] Selecting a phone answer saves it and automatically advances, with retry on failure and no voter results
 - [x] All five presenter questions show full-slide percentages without clipping
+- [x] Target Chrome 109 and Firefox ESR 115 for Windows 7 browser access; all 15 slides, presenter video and voting display pass modern-browser checks with legacy CSS color branches
+- [x] Lower unsupported colors and nested rules for the missing text and incomplete appearance reported in Windows 7 Chrome (actual Windows 7 hardware verification awaits the user after deployment)

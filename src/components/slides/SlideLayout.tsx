@@ -46,7 +46,7 @@ export function SlideLayout({ children, tone = "light", className }: { children:
   return (
     <div
       className={cn("slide-content", toneClass[tone], mode === "static" && "slide-static", className)}
-      style={{ ["--slide-bg" as string]: toneBg[tone], ["--sweep" as string]: dark ? "var(--paper)" : "var(--apricot)" }}
+      style={{ ["--slide-bg" as string]: toneBg[tone], ["--sweep" as string]: dark ? "var(--paper)" : "var(--apricot)", ["--sweep-rgb" as string]: dark ? "var(--paper-rgb)" : "var(--apricot-rgb)" }}
     >
       {children}
       <SlideEffects />

@@ -8,8 +8,29 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { browserTargets, compatibleBrowserCss } from "./build/browser-css";
 
 export default defineConfig({
+  plugins: [{
+    name: "windows-browser-css",
+    enforce: "post",
+    transform(code, id) {
+      if (!id.split("?")[0]?.endsWith(".css") || !code.includes("@layer")) return;
+      return { code: compatibleBrowserCss(code), map: null };
+    },
+  }],
+  vite: {
+    // Last Windows 7 Chrome and Windows 7-compatible Firefox ESR.
+    build: {
+      target: ["chrome109", "firefox115"],
+      cssTarget: ["chrome109", "firefox115"],
+    },
+    css: {
+      lightningcss: {
+        targets: browserTargets,
+      },
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

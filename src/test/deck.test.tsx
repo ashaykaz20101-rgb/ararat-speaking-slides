@@ -16,7 +16,8 @@ describe("presentation deck", () => {
     expect(container.textContent).toContain("CreateAllYourMindAi");
   });
 
-  it.each(slides.map((s, i) => [s.id, i] as const))("slide %s has an image", (_id, i) => {
+  // The participant slide intentionally uses scratch cards, not a photograph.
+  it.each(slides.map((s, i) => [s.id, i] as const).filter(([id]) => id !== "team"))("slide %s has an image", (_id, i) => {
     const { container } = render(<RenderSlide index={i} mode="static" />);
     expect(container.querySelectorAll("img").length).toBeGreaterThan(0);
   });

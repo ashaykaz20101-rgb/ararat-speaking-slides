@@ -39,3 +39,4 @@ use the editor.
 - Phone answer selection submits immediately and advances only after a successful save; use an in-flight guard to prevent duplicate submissions and never fetch aggregate results on the phone page.
 - All presenter questions share the same full-width results layout bounded above the slide footer, so long question titles and percentages remain visible.
 - The title slide's talking presenter video (~31 s Armenian speech that adds context beyond the slide text) lives in `public/media/`, not a Lovable CDN asset, because the app is also hosted on Vercel where `/__l5e/` asset URLs do not resolve; its first frame is the poster and static mode shows only the poster.
+- Target Chrome 109 and Firefox ESR 115 for client JavaScript and CSS. The post-Tailwind `build/browser-css.ts` transform lowers nested CSS and transparent theme color mixes because Windows 7 Chrome cannot evaluate them; keep slide sweep RGB tone variables in the master layout.
